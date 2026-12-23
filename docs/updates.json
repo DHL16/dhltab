@@ -1,0 +1,13 @@
+{
+  "addons": {
+    "dhltab@dhltab.example": {
+      "updates": [
+        {
+          "version": "0.0.1",
+          "update_link": "https://DHL16.github.io/dhltab/download/dhltab-0.0.1.xpi",
+          "update_hash": "sha256:511dbc298a3d02efafba110117c48df970260836b49a6173eebdca5186d643f0"
+        }
+      ]
+    }
+  }
+}
