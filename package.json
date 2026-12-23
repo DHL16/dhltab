@@ -1,0 +1,21 @@
+{
+  "name": "dhltab",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "DHLtab: gom tab, quản lý window, bookmark và tìm kiếm nhanh cho Firefox và Edge",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:firefox": "node scripts/build.mjs --target firefox",
+    "build:edge": "node scripts/build.mjs --target edge",
+    "build:release": "node scripts/build.mjs --release",
+    "lint": "web-ext lint --self-hosted --source-dir dist/firefox",
+    "test": "node --test \"test/*.test.mjs\"",
+    "sign:firefox": "node scripts/sign-firefox.mjs",
+    "updates": "node scripts/make-updates.mjs",
+    "icons": "python3 scripts/make_icons.py"
+  },
+  "devDependencies": {
+    "web-ext": "^10.10.0"
+  }
+}

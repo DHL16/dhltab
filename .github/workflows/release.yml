@@ -1,0 +1,64 @@
+# Phát hành khi bạn đẩy một tag dạng v0.0.2 (khớp "version" trong package.json).
+# Việc làm: kiểm thử, đóng gói, ký bản Firefox (unlisted), cập nhật docs/updates.json
+# (GitHub Pages), đính kèm file vào GitHub Release. Bản Edge: tải file zip trong Release
+# lên Partner Center (xem README).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tag phải khớp phiên bản trong package.json
+        run: node scripts/check-tag.mjs "$GITHUB_REF_NAME"
+
+      - name: Kiểm thử
+        run: npm test
+
+      - name: Đóng gói bản phát hành
+        run: npm run build:release
+
+      - name: Kiểm tra bản Firefox bằng web-ext lint
+        run: npm run lint
+
+      - name: Ký bản Firefox (unlisted)
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: npm run sign:firefox
+
+      - name: Cập nhật docs/updates.json và docs/download
+        run: npm run updates
+
+      - name: Lưu docs vào nhánh main (GitHub Pages)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git commit -m "release: updates.json cho ${GITHUB_REF_NAME}" || echo "Không có thay đổi để commit"
+          git push origin HEAD:main
+
+      - name: Tạo GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/signed/dhltab-*.xpi
+            dist/dhltab-edge-*.zip
+          generate_release_notes: true

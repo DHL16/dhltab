@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DHLtab</title>
+  <link rel="icon" href="assets/icon-32.png">
+  <link rel="stylesheet" href="manager.css">
+</head>
+<body>
+  <header class="top">
+    <img src="assets/icon-48.png" alt="" width="32" height="32">
+    <h1>DHLtab</h1>
+    <span class="stage">Khung giai đoạn 0: kiểm tra cài đặt, cập nhật và lưu dữ liệu</span>
+  </header>
+
+  <main>
+    <details id="sec-status" open>
+      <summary>Bản đang chạy</summary>
+      <dl class="facts">
+        <dt>Phiên bản</dt><dd id="f-version">…</dd>
+        <dt>Trình duyệt</dt><dd id="f-browser">…</dd>
+        <dt>ID extension</dt><dd id="f-id" class="mono">…</dd>
+        <dt>Đóng gói lúc</dt><dd id="f-build">…</dd>
+        <dt>Kiểu bản</dt><dd id="f-kind">…</dd>
+      </dl>
+      <p id="update-banner" class="banner" hidden></p>
+      <p id="update-hint" class="hint"></p>
+      <div class="row">
+        <button id="btn-check-update" type="button" hidden>Kiểm tra cập nhật ngay</button>
+      </div>
+      <p id="update-result" class="hint" role="status"></p>
+    </details>
+
+    <details id="sec-history" open>
+      <summary>Lịch sử cài đặt và cập nhật</summary>
+      <table>
+        <thead><tr><th>Lúc</th><th>Sự kiện</th><th>Phiên bản</th></tr></thead>
+        <tbody id="history-body"></tbody>
+      </table>
+      <p class="hint">Sau khi extension tự cập nhật, dòng “Cập nhật” mới sẽ xuất hiện ở đây.</p>
+    </details>
+
+    <details id="sec-persist" open>
+      <summary>Thử lưu dữ liệu bền</summary>
+      <dl class="facts">
+        <dt>Số lần mở trang này</dt><dd id="f-opens">…</dd>
+        <dt>Số lần khởi động trình duyệt</dt><dd id="f-startups">…</dd>
+      </dl>
+      <label for="note">Ghi chú thử</label>
+      <textarea id="note" rows="3" placeholder="Gõ gì đó, bấm Lưu, rồi tắt và mở lại trình duyệt để xem còn không"></textarea>
+      <div class="row">
+        <button id="btn-save-note" type="button">Lưu ghi chú</button>
+        <button id="btn-clear-note" type="button" class="quiet">Xóa ghi chú</button>
+        <span id="note-status" class="hint" role="status"></span>
+      </div>
+    </details>
+
+    <details id="sec-backup" open>
+      <summary>Sao lưu và khôi phục</summary>
+      <p class="hint">Xuất toàn bộ dữ liệu của DHLtab ra file JSON, và nhập lại khi cần. Trước mỗi lần nhập, dữ liệu hiện tại được cất đi để hoàn tác.</p>
+      <div class="row">
+        <button id="btn-export" type="button">Xuất sao lưu (JSON)</button>
+        <label class="file-btn">Nhập sao lưu…
+          <input id="file-import" type="file" accept="application/json,.json" hidden>
+        </label>
+        <button id="btn-undo-import" type="button" class="quiet" hidden>Hoàn tác lần nhập gần nhất</button>
+      </div>
+      <p id="backup-status" class="hint" role="status"></p>
+    </details>
+  </main>
+
+  <script type="module" src="manager.js"></script>
+</body>
+</html>
