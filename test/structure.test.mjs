@@ -67,9 +67,11 @@ test('content script và manifest: file được khai báo đều tồn tại, c
     assert.ok(m.permissions.includes('contextMenus') && m.permissions.includes('clipboardWrite'));
     assert.deepEqual(m.host_permissions, ['<all_urls>']);
     assert.ok(m.commands['open-popup'] && m.commands['toggle-auto-popup']);
-    for (const c of Object.values(m.commands)) assert.ok(c.description && c.suggested_key.default);
+    for (const c of Object.values(m.commands)) assert.ok(c.description, 'mỗi lệnh cần mô tả');
+    assert.ok(m.commands['open-popup'].suggested_key.default && m.commands['toggle-auto-popup'].suggested_key.default);
+    assert.ok(m.commands['open-popout'] && m.commands['toggle-float-button']);
   }
-  for (const f of ['content/search.js', 'lib/search-core.js']) {
+  for (const f of ['content/common.js', 'content/search.js', 'content/popout.js', 'lib/search-core.js']) {
     const text = await readFile(join(SRC, f), 'utf8');
     assert.ok(!/^\s*(import|export)\s/m.test(text), `${f} là script thường, không được dùng import/export`);
   }

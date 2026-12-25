@@ -9,6 +9,7 @@ import {
 import { parseSssBackup, isSssBackup, toSssFormat } from './lib/sss-import.js';
 import { getSyncConfig, setSyncConfig, syncOnce } from './lib/gist-sync.js';
 import { wireCollapsible } from './lib/ui-state.js';
+import { setupShortcutDialog } from './shortcuts-ui.js';
 
 const C = globalThis.DHL_SEARCH;
 const $ = (id) => document.getElementById(id);
@@ -284,6 +285,17 @@ async function renderShortcuts() {
   if (!body.rows.length) body.insertRow().insertCell().textContent = 'Không đọc được danh sách phím tắt.';
 }
 
+// ---------- đặt lại vị trí, kích thước đã nhớ ----------
+function wireResets() {
+  const bind = (btnId, keys, label) => $(btnId).addEventListener('click', async () => {
+    await api.storage.local.remove(keys);
+    say('reset-status', `Đã đặt lại ${label}. Tải lại các trang đang mở để thấy thay đổi.`);
+  });
+  bind('btn-reset-float', 'ui:float', 'vị trí nút 🔎');
+  bind('btn-reset-pin', 'ui:bubblePin', 'vị trí bong bóng ghim');
+  bind('btn-reset-popout', 'ui:popout', 'kích thước popout');
+}
+
 // ---------- khởi tạo ----------
 async function init() {
   editor = createEngineEditor({
@@ -307,6 +319,8 @@ async function init() {
   await wireCollapsible(document.body, 'options');
   wireStorage();
   wireSync();
+  wireResets();
+  setupShortcutDialog($('btn-shortcuts'), { getEngines: () => model.engines, getSettings: () => model.settings });
   await refreshSyncUi();
   await renderShortcuts();
 

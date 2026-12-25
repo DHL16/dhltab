@@ -2,7 +2,7 @@
 export function makeFakeApi({ version = '9.9.9', id = 'dhltab@test' } = {}) {
   const store = {};
   const L = { changed: [], message: [], command: [], menuClicked: [], clicked: [], installed: [], startup: [] };
-  const calls = { tabsCreate: [], tabsUpdate: [], windowsCreate: [], windowsUpdate: [], menus: [], sentToTabs: [], badge: [], runtimeMessages: [] };
+  const calls = { tabsCreate: [], tabsUpdate: [], windowsCreate: [], windowsUpdate: [], commandUpdates: [], commandResets: [], menus: [], sentToTabs: [], badge: [], runtimeMessages: [] };
   let tabList = [];
   let commandList = [];
 
@@ -26,6 +26,8 @@ export function makeFakeApi({ version = '9.9.9', id = 'dhltab@test' } = {}) {
     commands: {
       onCommand: { addListener: (f) => L.command.push(f) },
       getAll: async () => commandList,
+      update: async (o) => { calls.commandUpdates.push(o); const c = commandList.find((x) => x.name === o.name); if (c) c.shortcut = o.shortcut; },
+      reset: async (name) => { calls.commandResets.push(name); },
     },
     contextMenus: {
       removeAll: async () => { calls.menus.length = 0; },
@@ -56,7 +58,7 @@ export function makeFakeApi({ version = '9.9.9', id = 'dhltab@test' } = {}) {
       async query() { return tabList; },
       async create(o) { calls.tabsCreate.push(o); return { id: 100 + calls.tabsCreate.length, ...o }; },
       async update(id2, o) { calls.tabsUpdate.push([id2, o]); },
-      async sendMessage(id2, msg) { calls.sentToTabs.push([id2, msg]); },
+      async sendMessage(id2, msg, opts) { calls.sentToTabs.push(opts ? [id2, msg, opts] : [id2, msg]); },
     },
     windows: {
       async create(o) { calls.windowsCreate.push(o); },

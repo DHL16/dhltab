@@ -229,3 +229,29 @@ test('dữ liệu đổi từ nơi khác (ví dụ kéo từ Gist) thì trang t�
   await wait(80);
   assert.equal(rows().length, 3);
 });
+
+test('các nút đặt lại xóa đúng khóa vị trí/kích thước đã nhớ trên máy này', async () => {
+  fake.store['ui:float'] = { global: { corner: 'tl', dx: 1, dy: 1 }, sites: {} };
+  fake.store['ui:bubblePin'] = { corner: 'tl', dx: 1, dy: 1 };
+  fake.store['ui:popout'] = { w: 500, h: 500 };
+  $('btn-reset-float').click();
+  $('btn-reset-pin').click();
+  $('btn-reset-popout').click();
+  await wait(40);
+  assert.equal('ui:float' in fake.store, false);
+  assert.equal('ui:bubblePin' in fake.store, false);
+  assert.equal('ui:popout' in fake.store, false);
+  assert.match($('reset-status').textContent, /kích thước popout/);
+});
+
+test('trang cài đặt có đủ nhóm cài đặt mới của S2 và nút ShortcutKey', async () => {
+  for (const id of ['sec-components', 'sec-popout', 'sec-float']) assert.ok($(id), `thiếu khối ${id}`);
+  assert.ok($('f-selectionMode'));
+  assert.deepEqual([...$('f-selectionMode').options].map((o) => o.value), ['bubble', 'popout', 'both', 'none']);
+  assert.ok([...$('f-popupLocation').options].some((o) => o.value === 'fixed'));
+  assert.ok($('btn-shortcuts'));
+  w.HTMLDialogElement.prototype.close = function close() { this.removeAttribute('open'); };
+  $('btn-shortcuts').click();
+  await wait(60);
+  assert.ok(doc.querySelector('dialog.shortcut-dialog').textContent.includes('Phím tắt toàn trình duyệt'));
+});

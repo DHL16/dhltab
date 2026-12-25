@@ -1,6 +1,6 @@
 {
   "name": "dhltab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "DHLtab: gom tab, quản lý window, bookmark và tìm kiếm nhanh cho Firefox và Edge",

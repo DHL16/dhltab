@@ -1,64 +1,7 @@
 // Kiểm thử content script (bong bóng icon) trong jsdom với API trình duyệt giả.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { JSDOM } from 'jsdom';
-
-const coreSrc = await readFile(new URL('../src/lib/search-core.js', import.meta.url), 'utf8');
-const contentSrc = await readFile(new URL('../src/content/search.js', import.meta.url), 'utf8');
-globalThis.eval?.call(null, ''); // đảm bảo eval toàn cục có sẵn
-await import('../src/lib/search-core.js');
-const C = globalThis.DHL_SEARCH;
-
-const wait = (ms = 25) => new Promise((r) => setTimeout(r, ms));
-
-async function setup({ settings = {}, engines = null, url = 'https://page.example/', icons = {} } = {}) {
-  const dom = new JSDOM('<!doctype html><body><p id="p">Hello world</p><input id="inp" value="typed text here"><textarea id="ta"></textarea></body>',
-    { url, runScripts: 'outside-only', pretendToBeVisual: true });
-  const w = dom.window;
-  const store = { search: { settings: { ...C.defaultSettings(), ...settings }, engines: engines ?? C.defaultEngines(), updatedAt: 1 } };
-  const sent = [];
-  const iconRequests = [];
-  const listeners = { message: [], changed: [] };
-  const state = { throwOnSend: null, icons: {} };
-  state.icons = icons;
-  w.browser = {
-    runtime: {
-      id: 'ext',
-      sendMessage: (msg) => {
-        if (state.throwOnSend) throw new Error(state.throwOnSend);
-        if (msg.type === 'dhl:icons:get') { iconRequests.push(msg.urls); return Promise.resolve({ icons: state.icons }); }
-        sent.push(msg);
-        return Promise.resolve({ opened: 1 });
-      },
-      onMessage: { addListener: (f) => listeners.message.push(f) },
-    },
-    storage: {
-      local: { get: async (k) => ({ [k]: structuredClone(store[k]) }) },
-      onChanged: { addListener: (f) => listeners.changed.push(f) },
-    },
-  };
-  w.Range.prototype.getBoundingClientRect = () => ({ left: 10, right: 100, top: 10, bottom: 30, width: 90, height: 20 });
-  w.eval(coreSrc);
-  w.eval(contentSrc);
-  await wait();
-  const doc = w.document;
-  const select = (id = 'p') => {
-    const range = doc.createRange();
-    range.selectNodeContents(doc.getElementById(id).firstChild);
-    const sel = w.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-  };
-  const mouse = (type, target = doc.getElementById('p'), init = {}) =>
-    target.dispatchEvent(new w.MouseEvent(type, { bubbles: true, composed: true, cancelable: true, button: 0, clientX: 50, clientY: 20, ...init }));
-  const key = (k, target = doc.body, init = {}) =>
-    target.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, composed: true, cancelable: true, ...init }));
-  const host = () => doc.querySelector('dhltab-search-bubble');
-  const items = () => [...host().shadowRoot.querySelectorAll('.item')];
-  const reconfigure = async (patch) => { Object.assign(store.search.settings, patch); for (const f of listeners.changed) f({ search: {} }, 'local'); await wait(); };
-  return { w, doc, sent, iconRequests, listeners, store, state, select, mouse, key, host, items, reconfigure };
-}
+import { setup, wait, C } from './helpers/content-env.mjs';
 
 test('bôi đen chữ rồi nhả chuột thì hiện bong bóng với đúng các công cụ bật trong popup', async () => {
   const t = await setup();

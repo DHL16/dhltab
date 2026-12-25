@@ -3,6 +3,7 @@ import { api, isFirefox, browserLabel } from './lib/adapter.js';
 import { BUILD } from './lib/buildinfo.js';
 import { bumpOpens, getMeta } from './lib/meta.js';
 import { exportAll, importAll, hasStash, undoImport } from './lib/backup.js';
+import { setupShortcutDialog } from './shortcuts-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (ts) => new Date(ts).toLocaleString('vi-VN');
@@ -159,6 +160,7 @@ async function wireCollapsible() {
 }
 
 async function init() {
+  setupShortcutDialog($('btn-shortcuts'));
   $('btn-open-options').addEventListener('click', () => api.runtime.openOptionsPage());
   await bumpOpens();
   await wireCollapsible();

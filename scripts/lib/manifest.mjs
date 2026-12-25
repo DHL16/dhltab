@@ -25,12 +25,15 @@ const COMMANDS = {
     suggested_key: { default: 'Ctrl+Shift+U' },
     description: 'Bật/tắt tự động hiện popup khi bôi đen chữ',
   },
+  // Không gán phím gợi ý để khỏi đụng phím của trình duyệt; bạn tự gán trong ShortcutKey hoặc trang phím tắt.
+  'open-popout': { description: 'Mở ô tìm kiếm (popout) ở trang hiện tại' },
+  'toggle-float-button': { description: 'Hiện/ẩn nút 🔎 nổi' },
 };
 
 const CONTENT_SCRIPTS = [
   {
     matches: ['<all_urls>'],
-    js: ['lib/search-core.js', 'content/search.js'],
+    js: ['lib/search-core.js', 'content/common.js', 'content/search.js', 'content/popout.js'],
     run_at: 'document_idle',
     all_frames: true,
   },

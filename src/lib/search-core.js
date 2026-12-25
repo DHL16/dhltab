@@ -21,7 +21,7 @@
     minSelectedCharacters: { type: 'int', min: 0, max: 10000, def: 0 },
     maxSelectedCharacters: { type: 'int', min: 0, max: 100000, def: 1000 },
     popupDelay: { type: 'int', min: 0, max: 5000, def: 0 },
-    popupLocation: { type: 'enum', values: ['selection-bottom-right', 'selection-top', 'selection-bottom', 'cursor'], def: 'selection-bottom-right' },
+    popupLocation: { type: 'enum', values: ['selection-bottom-right', 'selection-top', 'selection-bottom', 'cursor', 'fixed'], def: 'selection-bottom-right' },
     popupOffsetX: { type: 'int', min: -2000, max: 2000, def: 0 },
     popupOffsetY: { type: 'int', min: -2000, max: 2000, def: 0 },
     mouseLeftButtonBehaviour: { type: 'enum', values: BEHAVIORS, def: 'new-tab' },
@@ -61,6 +61,27 @@
     popupTheme: { type: 'enum', values: ['custom', 'auto'], def: 'custom' },
     useCustomPopupCSS: { type: 'bool', def: false },
     customPopupCSS: { type: 'string', max: 20000, def: '' },
+    bubbleAlwaysVisible: { type: 'bool', def: false },
+    // Ba thành phần và khi bôi đen chữ (S2)
+    bubbleEnabled: { type: 'bool', def: true },
+    popoutEnabled: { type: 'bool', def: true },
+    floatButtonEnabled: { type: 'bool', def: true },
+    selectionMode: { type: 'enum', values: ['bubble', 'popout', 'both', 'none'], def: 'bubble' },
+    popoutOnSelection: { type: 'enum', values: ['full', 'compact'], def: 'full' },
+    // Popout
+    popoutBehaviour: { type: 'enum', values: BEHAVIORS, def: 'new-bg-tab-next' },
+    popoutShortcutModifier: { type: 'enum', values: ['alt', 'ctrl', 'shift'], def: 'alt' },
+    popoutCloseOnOutsideClick: { type: 'bool', def: true },
+    popoutCloseOnEsc: { type: 'bool', def: true },
+    popoutPrefillSelection: { type: 'bool', def: true },
+    popoutResultsMax: { type: 'int', min: 5, max: 200, def: 50 },
+    // Nút 🔎 nổi
+    floatButtonSize: { type: 'int', min: 20, max: 80, def: 36 },
+    floatButtonOpacity: { type: 'int', min: 10, max: 100, def: 70 },
+    floatButtonHideInFullscreen: { type: 'bool', def: true },
+    floatButtonSnapToEdge: { type: 'bool', def: true },
+    floatButtonSiteMode: { type: 'enum', values: ['hide', 'only'], def: 'hide' },
+    floatButtonSiteList: { type: 'string', max: 20000, def: '' },
     // Menu chuột phải
     enableEnginesInContextMenu: { type: 'bool', def: true },
     contextMenuItemBehaviour: { type: 'enum', values: BEHAVIORS, def: 'new-tab' },
@@ -206,6 +227,38 @@
     return settings.blocklistMode === 'allow' ? listed : !listed;
   }
 
+  /** Nút 🔎 có được hiện trên trang này không (danh sách riêng, cùng cú pháp với danh sách chặn popup). */
+  function isFloatButtonAllowed(url, settings) {
+    if (!settings.floatButtonEnabled) return false;
+    const listed = matchesBlocklist(url, settings.floatButtonSiteList);
+    return settings.floatButtonSiteMode === 'only' ? listed : !listed;
+  }
+
+  // ---------- Vị trí neo vào góc màn hình (nút 🔎, bong bóng ghim) ----------
+  const CORNERS = ['tl', 'tr', 'bl', 'br'];
+
+  /** Đổi vị trí neo {corner, dx, dy} thành tọa độ trái/trên trong khung nhìn vw x vh. */
+  function anchorToPoint(anchor, size, vw, vh) {
+    const a = anchor && CORNERS.includes(anchor.corner) ? anchor : { corner: 'br', dx: 20, dy: 80 };
+    const w = size.w || 0;
+    const h = size.h || 0;
+    const x = a.corner[1] === 'l' ? a.dx : vw - a.dx - w;
+    const y = a.corner[0] === 't' ? a.dy : vh - a.dy - h;
+    return { x: Math.max(0, Math.min(x, Math.max(0, vw - w))), y: Math.max(0, Math.min(y, Math.max(0, vh - h))) };
+  }
+
+  /** Ngược lại: từ tọa độ trái/trên suy ra góc gần nhất và độ lệch từ góc đó (bền khi đổi kích thước cửa sổ). */
+  function pointToAnchor(point, size, vw, vh, { snap = false, snapPx = 24, edgePx = 8 } = {}) {
+    const w = size.w || 0;
+    const h = size.h || 0;
+    const left = point.x + w / 2 < vw / 2;
+    const top = point.y + h / 2 < vh / 2;
+    let dx = Math.round(left ? point.x : vw - point.x - w);
+    let dy = Math.round(top ? point.y : vh - point.y - h);
+    if (snap && dx < snapPx) dx = edgePx;
+    return { corner: (top ? 't' : 'b') + (left ? 'l' : 'r'), dx: Math.max(0, dx), dy: Math.max(0, dy) };
+  }
+
   // ---------- Công cụ ----------
   const newId = () => 'e' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
@@ -341,7 +394,7 @@
     defaultSettings, normalizeSettings, defaultEngines, defaultSearchData,
     normalizeEngine, normalizeEngines, normalizeSearchData,
     buildUrl, isSafeWebUrl, isValidUrlTemplate, looksLikeUrl, hostOf, iconUrlFor,
-    compileBlocklist, matchesBlocklist, isPageAllowed,
+    compileBlocklist, matchesBlocklist, isPageAllowed, isFloatButtonAllowed, anchorToPoint, pointToAnchor, CORNERS,
     cleanShortcut, findByShortcut, resolveTargets, newId,
   };
 })(globalThis);

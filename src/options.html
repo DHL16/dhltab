@@ -66,9 +66,21 @@
       <p id="sync-status" class="hint" role="status"></p>
     </details>
 
+    <details id="sec-reset-ui" open>
+      <summary>Vị trí và kích thước đã nhớ</summary>
+      <p class="hint">Vị trí nút 🔎, vị trí bong bóng ghim và kích thước popout được nhớ riêng trên từng máy. Bấm để đặt lại về mặc định.</p>
+      <div class="row">
+        <button id="btn-reset-float" type="button" class="quiet">Đặt lại vị trí nút 🔎</button>
+        <button id="btn-reset-pin" type="button" class="quiet">Đặt lại vị trí bong bóng ghim</button>
+        <button id="btn-reset-popout" type="button" class="quiet">Đặt lại kích thước popout</button>
+      </div>
+      <p id="reset-status" class="hint" role="status"></p>
+    </details>
+
     <details id="sec-shortcuts" open>
       <summary>Phím tắt</summary>
       <p class="hint">Phím tắt toàn trình duyệt do trình duyệt quản lý. Firefox: mở <code>about:addons</code>, bấm bánh răng, chọn “Manage Extension Shortcuts”. Edge: mở <code>edge://extensions/shortcuts</code>. Phím tắt từng công cụ đặt ở bảng công cụ phía trên.</p>
+      <div class="row"><button id="btn-shortcuts" type="button">Mở bảng ShortcutKey (đầy đủ)</button></div>
       <table>
         <thead><tr><th>Lệnh</th><th>Phím hiện tại</th></tr></thead>
         <tbody id="shortcut-body"></tbody>

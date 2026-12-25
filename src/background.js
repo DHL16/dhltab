@@ -6,6 +6,7 @@ import { runSearch } from './lib/search-actions.js';
 import { onMenuClicked, rebuildMenus } from './lib/search-menu.js';
 import { runAutoSync, watchForSyncs } from './lib/search-sync-bg.js';
 import { getIcons } from './lib/icon-cache.js';
+import { findTabs, focusTabById } from './lib/tab-search.js';
 
 const MANAGER_PAGE = 'manager.html';
 const log = (what) => (err) => console.error(`DHLtab: ${what}`, err);
@@ -56,9 +57,12 @@ watchForSyncs();
 
 api.commands.onCommand.addListener(async (command) => {
   try {
-    if (command === 'open-popup') {
+    if (command === 'open-popup' || command === 'open-popout') {
       const [tab] = await api.tabs.query({ active: true, currentWindow: true });
-      if (tab && tab.id != null) await api.tabs.sendMessage(tab.id, { type: 'dhl:cmd:open-popup' });
+      if (tab && tab.id != null) await api.tabs.sendMessage(tab.id, { type: command === 'open-popup' ? 'dhl:cmd:open-popup' : 'dhl:cmd:open-popout' });
+    } else if (command === 'toggle-float-button') {
+      const { settings } = await loadSearch();
+      await updateSettings({ floatButtonEnabled: !settings.floatButtonEnabled });
     } else if (command === 'toggle-auto-popup') {
       const { settings } = await loadSearch();
       await updateSettings({ autoPopupDisabled: !settings.autoPopupDisabled });
@@ -75,6 +79,32 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     runSearch({ ...msg, tab: sender.tab })
       .then((r) => sendResponse(r))
       .catch((err) => { log('lỗi chạy search')(err); sendResponse({ opened: 0, error: String(err.message ?? err) }); });
+    return true;
+  }
+  if (msg.type === 'dhl:find') {
+    findTabs(msg.query, { limit: msg.limit, excludeTabId: msg.excludeSelf ? sender.tab?.id : undefined })
+      .then((results) => sendResponse({ results }))
+      .catch((err) => { log('lỗi tìm tab')(err); sendResponse({ results: [] }); });
+    return true;
+  }
+  if (msg.type === 'dhl:tab:focus') {
+    focusTabById(msg.tabId, msg.windowId)
+      .then(() => sendResponse({ ok: true }))
+      .catch((err) => { log('lỗi chuyển tab')(err); sendResponse({ ok: false }); });
+    return true;
+  }
+  if (msg.type === 'dhl:popout:forward') {
+    // Chữ bôi đen trong iframe: chuyển cho khung chính của tab để mở popout ở đó.
+    if (sender.tab?.id != null) {
+      api.tabs.sendMessage(sender.tab.id, { type: 'dhl:popout:open', text: msg.text, fromSelection: true }, { frameId: 0 })
+        .then(() => sendResponse({ ok: true }))
+        .catch(() => sendResponse({ ok: false }));
+      return true;
+    }
+    return false;
+  }
+  if (msg.type === 'dhl:options:open') {
+    api.runtime.openOptionsPage().then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
     return true;
   }
   if (msg.type === 'dhl:icons:get') {

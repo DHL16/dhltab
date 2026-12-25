@@ -156,5 +156,40 @@ Nếu thông báo này không hiện, vào `about:addons` → DHLtab → tab Per
 - Phím tắt toàn trình duyệt đổi ở `edge://extensions/shortcuts`.
 - Mục “nhập công cụ có sẵn của trình duyệt” chưa có ở bản này (cả Firefox lẫn Edge).
 
-### Chưa có ở S1 (sẽ làm ở S2)
-Nút 🔎 nổi, popout hai phần có kết quả tìm trong DHLtab, bốn chế độ khi bôi đen, ghim bong bóng ở vị trí cố định, bảng ShortcutKey, nhập công cụ có sẵn của Firefox.
+### Chưa có ở S1
+Đã chuyển sang S2 (mục 10), trừ phần nhập công cụ có sẵn của Firefox (xem “Chưa làm” ở mục 10).
+
+
+## 10. Giai đoạn S2: nút 🔎 nổi, popout, bốn chế độ khi bôi đen (bản 0.2.0)
+
+**Có gì mới**
+- **Nút 🔎 nổi** trên mọi trang: kéo thả đổi vị trí (nhớ theo góc gần nhất nên không văng ra ngoài khi đổi cỡ cửa sổ, có tùy chọn hít vào cạnh), chuột phải vào nút để “Ẩn trên trang này / mọi trang”, “Dùng vị trí riêng cho trang này”, “Mở cài đặt”.
+  Chỉ hiện ở khung chính của trang (không hiện trong iframe). Tự ẩn khi trang xem toàn màn hình.
+- **Popout hai phần**: phần gần nút là ô nhập và hàng công cụ, phần phía xa nút là **kết quả tìm trong các tab đang mở** (tô sáng chỗ khớp; Enter hoặc bấm là nhảy tới tab đó).
+  Hướng mở tự đổi theo vị trí nút; kéo góc xa nút để đổi kích thước, kéo đường ngăn để đổi tỷ lệ hai phần; kích thước được nhớ.
+  Bấm công cụ thì mở tab ở nền và popout **giữ nguyên focus** để bấm tiếp công cụ khác. Chỉ đóng bằng nút ✕, Esc hoặc bấm ra ngoài (mỗi cách tắt/bật được trong cài đặt).
+  Phím: `Alt+chữ cái` chạy công cụ có phím tắt (đổi phím bổ trợ được), `Ctrl+Enter` chạy công cụ đầu tiên, `↑ ↓` đổi kết quả, `Enter` mở kết quả.
+- **Bốn chế độ khi bôi đen chữ** (cài đặt “Thành phần và khi bôi đen chữ”): chỉ bong bóng, chỉ popout, cả hai, hoặc không tự hiện. Ba thành phần (bong bóng, popout, nút 🔎) bật tắt riêng.
+  Popout mở từ vùng chọn có thể ở dạng thu gọn (chỉ ô nhập).
+- **Ghim bong bóng ở vị trí cố định**: đặt “Vị trí bong bóng = Cố định”, kéo tay nắm ⠿ trên bong bóng tới chỗ muốn; tùy chọn “Bong bóng ghim luôn hiện” biến nó thành một thanh công cụ có ô nhập chữ.
+- **ShortcutKey**: nút ở đầu trang quản lý và trong trang cài đặt, liệt kê mọi phím tắt, có ô tìm; trên Firefox sửa được phím tắt toàn trình duyệt ngay tại đó.
+  Hai lệnh mới chưa có phím gợi ý (để khỏi đụng phím của trình duyệt): “Mở popout” và “Hiện/ẩn nút 🔎”. Bạn gán trong ShortcutKey.
+
+**Cập nhật từ 0.1.0:** giải nén **dhltab-s2-update.zip** đè lên thư mục dự án như lần trước (gói không chứa `config/`, `docs/`, `.github/`), chạy `npm.cmd install` (nếu thiếu thì không sao), `npm.cmd test`, `npm.cmd run build`.
+Bản này **không thêm quyền mới**, nên Firefox sẽ tự cập nhật mà không hỏi lại quyền. Phát hành: `git add -A`, `git commit -m "S2"`, `git push`, `git tag v0.2.0`, `git push origin v0.2.0`.
+
+**Danh sách kiểm tra bằng tay (máy chủ kiểm thử không thử được bố cục thật)**
+- [ ] Nút 🔎 hiện ở góc dưới phải trên 5 trang khác nhau; kéo sang chỗ khác, tải lại trang: vẫn ở chỗ mới; thu nhỏ rồi phóng to cửa sổ: nút không bị văng ra ngoài
+- [ ] Bấm nút: popout mở lên trên sang trái (nút ở góc dưới phải); kéo nút lên góc trên trái, bấm: popout mở xuống dưới sang phải
+- [ ] Kéo góc xa nút để đổi kích thước, kéo đường ngăn, đóng và mở lại: kích thước còn nguyên
+- [ ] Gõ từ khóa: kết quả tab hiện kèm tô sáng; Enter nhảy tới đúng tab (kể cả tab ở window khác)
+- [ ] Bấm công cụ trong popout: tab mở ở nền, popout vẫn mở và vẫn gõ tiếp được
+- [ ] `Alt+G` (hoặc phím công cụ bạn đặt) trong popout chạy đúng công cụ; gõ chữ thường trong ô không kích hoạt phím tắt trang
+- [ ] Bôi đen chữ ở 4 chế độ: đúng thành phần hiện ra; thử cả trên trang có iframe (popout phải mở ở khung chính)
+- [ ] Ghim bong bóng: kéo tay nắm, tải lại trang, bôi đen: bong bóng hiện đúng chỗ đã ghim; bật “luôn hiện” thì có sẵn khi tải trang
+- [ ] Chuột phải vào nút 🔎: “Ẩn trên trang này” hoạt động và danh sách trang trong cài đặt được cập nhật
+- [ ] ShortcutKey: mở được từ trang quản lý và trang cài đặt, sửa một phím tắt toàn trình duyệt trên Firefox, xem ghi chú trên Edge
+
+**Chưa làm (có chủ đích)**
+- Kết quả “Web đã lưu” và “Bookmark” trong popout: có sau khi làm xong phần lưu tab (giai đoạn 1) và bookmark (giai đoạn 3). Hiện popout chỉ tìm trong các tab đang mở.
+- Nhập công cụ có sẵn của Firefox: API của Firefox chỉ cho tên công cụ chứ không cho địa chỉ tìm kiếm, nên phải làm kiểu công cụ riêng (gọi qua trình duyệt) với nhiều hạn chế. Để sau nếu bạn thật sự cần.

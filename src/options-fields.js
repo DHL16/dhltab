@@ -11,6 +11,41 @@ const BEHAVIOUR_LABELS = {
 
 export const SECTIONS = [
   {
+    id: 'sec-components',
+    title: 'Thành phần và khi bôi đen chữ',
+    fields: {
+      bubbleEnabled: { label: 'Bật bong bóng icon (kiểu SSS)' },
+      popoutEnabled: { label: 'Bật popout tìm kiếm', help: 'Ô nhập chữ, hàng công cụ và kết quả tìm trong DHLtab, mở cạnh nút 🔎.' },
+      floatButtonEnabled: { label: 'Hiện nút 🔎 nổi trên các trang', help: 'Cũng bật/tắt được bằng phím tắt “Hiện/ẩn nút 🔎” (gán trong bảng ShortcutKey).' },
+      selectionMode: { label: 'Khi bôi đen chữ trên trang', help: 'Chỉ áp dụng cho thành phần đang được bật ở trên.', options: { bubble: 'Chỉ hiện bong bóng icon', popout: 'Chỉ hiện ô nhập và popout', both: 'Hiện cả hai', none: 'Không tự hiện (chỉ khi bấm nút 🔎 hoặc dùng phím tắt)' } },
+      popoutOnSelection: { label: 'Popout khi mở từ vùng chọn', options: { full: 'Mở đầy đủ', compact: 'Mở thu gọn (chỉ ô nhập), bấm mũi tên để mở rộng' } },
+    },
+  },
+  {
+    id: 'sec-popout',
+    title: 'Popout tìm kiếm',
+    fields: {
+      popoutBehaviour: { label: 'Bấm công cụ trong popout', help: 'Mặc định mở tab ở nền để popout giữ focus và bạn bấm tiếp công cụ khác.', options: BEHAVIOUR_LABELS },
+      popoutShortcutModifier: { label: 'Phím bổ trợ cho phím tắt công cụ', help: 'Ô nhập đang giữ focus nên phím tắt công cụ trong popout là phím bổ trợ + chữ cái (ví dụ Alt+G).', options: { alt: 'Alt', ctrl: 'Ctrl', shift: 'Shift' } },
+      popoutCloseOnOutsideClick: { label: 'Đóng popout khi bấm ra ngoài', help: 'Tắt thì popout chỉ đóng bằng nút ✕ (hoặc Esc nếu bật bên dưới).' },
+      popoutCloseOnEsc: { label: 'Đóng popout khi nhấn Esc' },
+      popoutPrefillSelection: { label: 'Điền sẵn chữ đang bôi đen khi mở bằng nút hoặc phím tắt' },
+      popoutResultsMax: { label: 'Số kết quả tối đa trong DHLtab' },
+    },
+  },
+  {
+    id: 'sec-float',
+    title: 'Nút 🔎 nổi',
+    fields: {
+      floatButtonSize: { label: 'Kích thước nút (px)' },
+      floatButtonOpacity: { label: 'Độ đậm khi không dùng (%)', help: 'Nút rõ hẳn khi rê chuột vào.' },
+      floatButtonHideInFullscreen: { label: 'Ẩn nút khi trang xem toàn màn hình' },
+      floatButtonSnapToEdge: { label: 'Hít vào cạnh màn hình khi thả gần cạnh' },
+      floatButtonSiteMode: { label: 'Cách dùng danh sách trang', options: { hide: 'Ẩn nút trên các trang trong danh sách', only: 'Chỉ hiện nút trên các trang trong danh sách' } },
+      floatButtonSiteList: { label: 'Danh sách trang', textarea: true, help: 'Cú pháp giống danh sách chặn popup: mỗi dòng một địa chỉ không kèm http://, dấu * khớp mọi chuỗi. Bấm chuột phải vào nút 🔎 để thêm nhanh trang đang xem.' },
+    },
+  },
+  {
     id: 'sec-behaviour',
     title: 'Hành vi popup',
     fields: {
@@ -19,7 +54,8 @@ export const SECTIONS = [
       minSelectedCharacters: { label: 'Số ký tự tối thiểu', help: 'Chỉ hiện popup khi chọn ít nhất chừng này ký tự. 0 là không giới hạn.' },
       maxSelectedCharacters: { label: 'Số ký tự tối đa', help: 'Chọn nhiều hơn thì không hiện popup (tránh hiện khi chọn cả đoạn dài). 0 là không giới hạn.' },
       popupDelay: { label: 'Độ trễ popup (ms)', help: 'Trì hoãn một chút để tránh hiện nhầm khi nhấp ba lần chọn cả đoạn.' },
-      popupLocation: { label: 'Vị trí popup', options: { 'selection-bottom-right': 'Góc dưới bên phải vùng chọn', 'selection-top': 'Phía trên vùng chọn', 'selection-bottom': 'Phía dưới vùng chọn', cursor: 'Tại con trỏ chuột' } },
+      popupLocation: { label: 'Vị trí bong bóng', help: 'Chọn “Cố định” rồi kéo tay nắm ⠿ trên bong bóng tới chỗ bạn muốn; từ đó nó luôn hiện đúng chỗ đó.', options: { 'selection-bottom-right': 'Góc dưới bên phải vùng chọn', 'selection-top': 'Phía trên vùng chọn', 'selection-bottom': 'Phía dưới vùng chọn', cursor: 'Tại con trỏ chuột', fixed: 'Cố định (ghim ở vị trí tôi kéo tới)' } },
+      bubbleAlwaysVisible: { label: 'Bong bóng ghim luôn hiện', help: 'Chỉ có tác dụng khi vị trí là “Cố định”. Bong bóng hiện sẵn như một thanh công cụ, có ô nhập chữ; bôi đen chữ thì chữ được điền vào ô.' },
       mouseLeftButtonBehaviour: { label: 'Bấm chuột trái vào công cụ', options: BEHAVIOUR_LABELS },
       mouseMiddleButtonBehaviour: { label: 'Bấm chuột giữa vào công cụ', options: BEHAVIOUR_LABELS },
       mouseRightButtonBehaviour: { label: 'Bấm chuột phải vào công cụ', options: BEHAVIOUR_LABELS },
