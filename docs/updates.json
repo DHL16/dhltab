@@ -16,6 +16,11 @@
           "version": "0.1.0",
           "update_link": "https://DHL16.github.io/dhltab/download/dhltab-0.1.0.xpi",
           "update_hash": "sha256:2b4798cc7a67c4acfc517fe295de0a176cbd5e1a1fae0568ea9eaea1111c531b"
+        },
+        {
+          "version": "0.2.0",
+          "update_link": "https://DHL16.github.io/dhltab/download/dhltab-0.2.0.xpi",
+          "update_hash": "sha256:966f59041dab085166280bcb41f0bfbee9316753963c807d34af4e0e3941728f"
         }
       ]
     }
