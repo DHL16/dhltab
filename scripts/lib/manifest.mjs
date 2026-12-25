@@ -9,8 +9,32 @@ const ICONS = {
   128: 'assets/icon-128.png',
 };
 
-// Quyền dùng ở giai đoạn 0. Các giai đoạn sau sẽ thêm (người dùng sẽ thấy hộp thoại xác nhận khi cập nhật).
-const PERMISSIONS = ['storage', 'unlimitedStorage', 'tabs'];
+// Quyền theo từng giai đoạn. Thêm quyền mới thì trình duyệt sẽ hỏi bạn xác nhận khi cập nhật.
+//  - Giai đoạn 0: storage, unlimitedStorage, tabs
+//  - Giai đoạn S1 (công cụ search): contextMenus (menu chuột phải), clipboardWrite (sao chép chữ),
+//    và quyền truy cập mọi trang web (để hiện bong bóng khi bôi đen chữ, và gọi API của GitHub để đồng bộ).
+const PERMISSIONS = ['storage', 'unlimitedStorage', 'tabs', 'contextMenus', 'clipboardWrite'];
+const HOST_PERMISSIONS = ['<all_urls>'];
+
+const COMMANDS = {
+  'open-popup': {
+    suggested_key: { default: 'Ctrl+Shift+Space' },
+    description: 'Mở popup search cho chữ đang bôi đen',
+  },
+  'toggle-auto-popup': {
+    suggested_key: { default: 'Ctrl+Shift+U' },
+    description: 'Bật/tắt tự động hiện popup khi bôi đen chữ',
+  },
+};
+
+const CONTENT_SCRIPTS = [
+  {
+    matches: ['<all_urls>'],
+    js: ['lib/search-core.js', 'content/search.js'],
+    run_at: 'document_idle',
+    all_frames: true,
+  },
+];
 
 export function pagesBase(cfg) {
   if (!cfg.githubUser || !cfg.githubRepo) return null;
@@ -40,6 +64,10 @@ export function makeManifest(target, { version, cfg, release = false }) {
       default_icon: { 16: ICONS[16], 32: ICONS[32] },
     },
     permissions: PERMISSIONS,
+    host_permissions: HOST_PERMISSIONS,
+    content_scripts: CONTENT_SCRIPTS,
+    commands: COMMANDS,
+    options_ui: { page: 'options.html', open_in_tab: true },
   };
 
   if (target === 'firefox') {

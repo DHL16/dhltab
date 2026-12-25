@@ -1,0 +1,87 @@
+// Nhãn, giải thích và nhóm các cài đặt search. Giá trị mặc định và giới hạn nằm ở lib/search-core.js (SETTINGS_SPEC).
+import './lib/search-core.js';
+
+const BEHAVIOUR_LABELS = {
+  'this-tab': 'Mở ở tab hiện tại',
+  'new-tab': 'Mở tab mới (chuyển tới ngay)',
+  'new-bg-tab': 'Mở tab mới ở nền',
+  'new-bg-tab-next': 'Mở tab mới ở nền, cạnh tab hiện tại',
+  'new-window': 'Mở window mới',
+};
+
+export const SECTIONS = [
+  {
+    id: 'sec-behaviour',
+    title: 'Hành vi popup',
+    fields: {
+      popupOpenBehaviour: { label: 'Khi nào hiện popup', options: { auto: 'Tự động khi bôi đen chữ', 'auto-with-key': 'Khi bôi đen và đang giữ phím bổ trợ', 'middle-click': 'Khi bấm chuột giữa lên vùng chọn', 'shortcut-only': 'Chỉ bằng phím tắt' } },
+      popupOpenKey: { label: 'Phím bổ trợ', help: 'Dùng với chế độ “giữ phím bổ trợ”.', options: { ctrl: 'Ctrl', alt: 'Alt', shift: 'Shift' } },
+      minSelectedCharacters: { label: 'Số ký tự tối thiểu', help: 'Chỉ hiện popup khi chọn ít nhất chừng này ký tự. 0 là không giới hạn.' },
+      maxSelectedCharacters: { label: 'Số ký tự tối đa', help: 'Chọn nhiều hơn thì không hiện popup (tránh hiện khi chọn cả đoạn dài). 0 là không giới hạn.' },
+      popupDelay: { label: 'Độ trễ popup (ms)', help: 'Trì hoãn một chút để tránh hiện nhầm khi nhấp ba lần chọn cả đoạn.' },
+      popupLocation: { label: 'Vị trí popup', options: { 'selection-bottom-right': 'Góc dưới bên phải vùng chọn', 'selection-top': 'Phía trên vùng chọn', 'selection-bottom': 'Phía dưới vùng chọn', cursor: 'Tại con trỏ chuột' } },
+      mouseLeftButtonBehaviour: { label: 'Bấm chuột trái vào công cụ', options: BEHAVIOUR_LABELS },
+      mouseMiddleButtonBehaviour: { label: 'Bấm chuột giữa vào công cụ', options: BEHAVIOUR_LABELS },
+      mouseRightButtonBehaviour: { label: 'Bấm chuột phải vào công cụ', options: BEHAVIOUR_LABELS },
+      shortcutBehaviour: { label: 'Khi dùng phím tắt', help: 'Áp dụng cả khi chọn công cụ bằng phím Tab rồi nhấn Enter.', options: BEHAVIOUR_LABELS },
+      allowPopupOnEditableFields: { label: 'Cho phép popup ở ô nhập văn bản', help: 'Hiện popup khi bôi đen chữ trong ô tìm kiếm, ô bình luận, soạn thư...' },
+      hidePopupOnPageScroll: { label: 'Ẩn popup khi cuộn trang' },
+      hidePopupOnRightClick: { label: 'Ẩn popup khi bấm chuột phải ngoài popup' },
+      hidePopupOnSearch: { label: 'Ẩn popup sau khi bấm một công cụ', help: 'Cũng áp dụng khi dùng phím tắt.' },
+      hidePopupOnEsc: { label: 'Ẩn popup khi nhấn Esc' },
+      useEngineShortcutWithoutPopup: { label: 'Cho phép phím tắt công cụ khi popup không hiện', help: 'Có chữ đang được chọn là bấm phím tắt (một chữ cái) để tìm ngay. Không hoạt động khi bạn đang gõ trong ô nhập, và chỉ với công cụ được bật trong popup.' },
+      popupAnimationDuration: { label: 'Thời gian hiệu ứng popup (ms)', help: '0 là hiện ngay, không hiệu ứng.' },
+      autoCopyToClipboard: { label: 'Tự sao chép chữ vào clipboard', options: { off: 'Tắt', 'on-popup': 'Khi popup hiện' } },
+      websiteBlocklist: { label: 'Danh sách website', textarea: true, help: 'Mỗi dòng một địa chỉ, viết KHÔNG kèm http:// hay https://. Dấu * khớp mọi chuỗi (kể cả rỗng). Dòng dạng /mẫu/ là biểu thức chính quy so với URL đầy đủ. Dòng bắt đầu bằng # là ghi chú. Phím tắt “mở popup” luôn hoạt động bất kể danh sách này.' },
+      blocklistMode: { label: 'Cách dùng danh sách', options: { block: 'Chặn các trang trong danh sách', allow: 'Chỉ cho phép các trang trong danh sách' } },
+      middleMouseSelectionClickMargin: { label: 'Biên độ bấm chuột giữa (px)', help: 'Với chế độ “chuột giữa”: bấm cách vùng chọn tối đa chừng này pixel vẫn tính.' },
+    },
+  },
+  {
+    id: 'sec-look',
+    title: 'Giao diện popup',
+    fields: {
+      showSelectionTextField: { label: 'Hiện ô chữ trong popup', help: 'Ô này chứa chữ đang chọn để bạn sửa trước khi tìm.' },
+      selectionTextFieldLocation: { label: 'Vị trí ô chữ', options: { top: 'Trên các công cụ', bottom: 'Dưới các công cụ' } },
+      useSingleRow: { label: 'Xếp tất cả công cụ trên một hàng' },
+      nPopupIconsPerRow: { label: 'Số icon mỗi hàng (dạng lưới)' },
+      iconAlignmentInGrid: { label: 'Căn lề icon trong lưới', options: { left: 'Trái', middle: 'Giữa', right: 'Phải' } },
+      popupItemSize: { label: 'Cỡ icon (px)' },
+      popupSeparatorWidth: { label: 'Độ rộng dòng phân cách (% cỡ icon)' },
+      popupItemPadding: { label: 'Khoảng đệm ngang của icon (px)' },
+      popupItemVerticalPadding: { label: 'Khoảng đệm dọc của icon (px)' },
+      popupItemHoverBehaviour: { label: 'Khi rê chuột lên icon', options: { nothing: 'Không làm gì', highlight: 'Làm nổi', 'highlight-and-move': 'Làm nổi và nhích lên', move: 'Chỉ nhích lên' } },
+      popupItemBorderRadius: { label: 'Độ bo góc icon (px)' },
+      itemDisplay: { label: 'Kiểu hiển thị công cụ', options: { icons: 'Chỉ icon', 'icons-names': 'Icon và tên', names: 'Chỉ tên' } },
+      popupTheme: { label: 'Màu popup', options: { custom: 'Dùng màu tôi chọn bên dưới', auto: 'Tự theo chế độ sáng/tối của hệ thống' } },
+      popupBackgroundColor: { label: 'Màu nền popup', help: 'Dạng #RRGGBB hoặc #RRGGBBAA (có độ trong suốt).' },
+      popupHighlightColor: { label: 'Màu làm nổi' },
+      popupPaddingX: { label: 'Khoảng đệm ngang của popup (px)' },
+      popupPaddingY: { label: 'Khoảng đệm dọc của popup (px)' },
+      popupOffsetX: { label: 'Độ lệch ngang (px)', help: 'Số dương là dịch sang phải.' },
+      popupOffsetY: { label: 'Độ lệch dọc (px)', help: 'Số dương là dịch lên trên (như SSS).' },
+      popupBorderRadius: { label: 'Độ bo góc popup (px)' },
+      useCustomPopupCSS: { label: 'Dùng CSS tùy chỉnh (thử nghiệm)', help: 'CSS của bạn được thêm vào cuối CSS của popup. Nếu bản sau đổi cấu trúc popup, CSS này có thể không còn đúng.' },
+      customPopupCSS: { label: 'CSS tùy chỉnh', textarea: true },
+    },
+  },
+  {
+    id: 'sec-context',
+    title: 'Menu chuột phải',
+    fields: {
+      enableEnginesInContextMenu: { label: 'Bật menu “Search for...” khi chuột phải lên chữ đang chọn' },
+      contextMenuNested: { label: 'Xếp menu trong mục “DHLtab ▸”', help: 'Tắt thì “Search for...” nằm thẳng ở menu ngoài.' },
+      contextMenuString: { label: 'Tiêu đề menu', help: '%s được thay bằng chữ đang chọn.' },
+      contextMenuItemBehaviour: { label: 'Bấm chuột trái vào công cụ', options: BEHAVIOUR_LABELS },
+      contextMenuItemMiddleButtonBehaviour: { label: 'Bấm chuột giữa vào công cụ', help: 'Chỉ Firefox phân biệt được ba nút chuột trong menu; Edge luôn dùng hành vi chuột trái.', options: BEHAVIOUR_LABELS },
+      contextMenuItemRightButtonBehaviour: { label: 'Bấm chuột phải vào công cụ', options: BEHAVIOUR_LABELS },
+    },
+  },
+  {
+    id: 'sec-icons',
+    title: 'Icon công cụ',
+    fields: {
+      searchEngineIconsSource: { label: 'Nguồn icon tự động', help: 'Dùng khi một công cụ để trống Icon URL. “Google” và “DuckDuckGo” gửi tên website đó cho bên thứ ba để lấy icon; “Trực tiếp” lấy từ chính website; “Không” hiện chữ cái đầu.', options: { google: 'Google', duckduckgo: 'DuckDuckGo', direct: 'Trực tiếp từ website', none: 'Không lấy icon' } },
+    },
+  },
+];

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DHLtab: công cụ search</title>
+  <link rel="icon" href="assets/icon-32.png">
+  <link rel="stylesheet" href="manager.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="top">
+    <img src="assets/icon-48.png" alt="" width="32" height="32">
+    <h1>Công cụ search</h1>
+    <span class="stage">Thay thế Swift Selection Search</span>
+  </header>
+
+  <main class="wide">
+    <p id="undo-bar" class="banner" hidden>
+      <span id="undo-text"></span>
+      <button id="btn-undo" type="button" class="quiet">Hoàn tác</button>
+    </p>
+    <p id="save-status" class="hint" role="status"></p>
+    <p id="notice" class="hint" role="status"></p>
+
+    <details id="sec-engines" open>
+      <summary>Công cụ search</summary>
+      <p class="hint">Kéo biểu tượng ≡ để đổi thứ tự. Ô tích đầu: hiện trong popup. Ô tích sau: hiện trong menu chuột phải. Địa chỉ tìm kiếm dùng <code>{searchTerms}</code> làm chỗ chèn từ khóa (cũng có <code>{pageUrl}</code>, <code>{pageTitle}</code>).</p>
+      <div id="engine-table" class="engine-table" role="list"></div>
+      <div class="row">
+        <button id="btn-add-engine" type="button">Thêm công cụ</button>
+        <button id="btn-add-group" type="button">Thêm nhóm</button>
+        <button id="btn-add-sep" type="button">Thêm dòng phân cách</button>
+        <button id="btn-reset-engines" type="button" class="quiet">Đặt lại công cụ về mặc định</button>
+      </div>
+    </details>
+
+    <div id="settings-sections"></div>
+
+    <details id="sec-storage" open>
+      <summary>Lưu trữ và sao lưu</summary>
+      <dl class="facts">
+        <dt>Dung lượng đang dùng</dt><dd id="f-size">…</dd>
+      </dl>
+      <div class="row">
+        <button id="btn-export" type="button">Xuất ra file (DHLtab)</button>
+        <button id="btn-export-sss" type="button" class="quiet">Xuất theo định dạng SSS</button>
+        <label class="file-btn">Nhập từ file…
+          <input id="file-import" type="file" accept="application/json,.json" hidden>
+        </label>
+      </div>
+      <p class="hint">Nhập được cả file của DHLtab lẫn file “Export options to file” của Swift Selection Search. Luôn có bước xem trước, và có thể hoàn tác.</p>
+
+      <h3>Đồng bộ qua GitHub Gist</h3>
+      <p class="hint">Dữ liệu được ghi vào một Gist <strong>riêng tư</strong> trong tài khoản GitHub của bạn. Token chỉ nằm trên máy này, không có trong file sao lưu.
+        <a id="link-token" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=DHLtab" target="_blank" rel="noopener">Tạo token (chỉ cần quyền gist)</a></p>
+      <label for="sync-token">Token GitHub</label>
+      <input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="dán token ở đây">
+      <label class="check"><input id="sync-auto" type="checkbox"> Tự đồng bộ khi có thay đổi và khi mở trình duyệt</label>
+      <div class="row">
+        <button id="btn-sync-save" type="button">Lưu token</button>
+        <button id="btn-sync-now" type="button">Đồng bộ ngay</button>
+        <button id="btn-sync-push" type="button" class="quiet">Đẩy lên (ghi đè Gist)</button>
+        <button id="btn-sync-pull" type="button" class="quiet">Kéo về (ghi đè máy này)</button>
+      </div>
+      <p id="sync-status" class="hint" role="status"></p>
+    </details>
+
+    <details id="sec-shortcuts" open>
+      <summary>Phím tắt</summary>
+      <p class="hint">Phím tắt toàn trình duyệt do trình duyệt quản lý. Firefox: mở <code>about:addons</code>, bấm bánh răng, chọn “Manage Extension Shortcuts”. Edge: mở <code>edge://extensions/shortcuts</code>. Phím tắt từng công cụ đặt ở bảng công cụ phía trên.</p>
+      <table>
+        <thead><tr><th>Lệnh</th><th>Phím hiện tại</th></tr></thead>
+        <tbody id="shortcut-body"></tbody>
+      </table>
+    </details>
+  </main>
+
+  <dialog id="import-dialog">
+    <form method="dialog">
+      <h2>Xem trước khi nhập</h2>
+      <div id="import-summary"></div>
+      <label class="check"><input id="imp-engines" type="checkbox" checked> Nhập công cụ (thay thế danh sách hiện tại)</label>
+      <label class="check"><input id="imp-settings" type="checkbox" checked> Nhập cài đặt (thay thế cài đặt hiện tại)</label>
+      <p class="hint">Dữ liệu hiện tại được cất đi, bạn có thể bấm “Hoàn tác” sau khi nhập.</p>
+      <div class="row">
+        <button id="btn-import-ok" value="ok" type="submit">Nhập</button>
+        <button value="cancel" type="submit" class="quiet">Hủy</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

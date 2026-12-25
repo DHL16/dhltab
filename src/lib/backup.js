@@ -5,10 +5,14 @@ import { api } from './adapter.js';
 export const BACKUP_FORMAT = 'dhltab-backup';
 export const BACKUP_VERSION = 1;
 export const STASH_KEY = '__before_import';
+// Không bao giờ đưa vào file sao lưu: token GitHub nằm trong khóa này. Khi nhập, khóa này của máy hiện tại được giữ nguyên.
+const PRIVATE_KEYS = ['sync'];
 
 export async function exportAll(now = Date.now()) {
   const data = await api.storage.local.get(null);
   delete data[STASH_KEY];
+  for (const k of PRIVATE_KEYS) delete data[k];
+  delete data.searchStash; // bản cất để hoàn tác của phần search, chỉ có ý nghĩa trên máy này
   return {
     format: BACKUP_FORMAT,
     formatVersion: BACKUP_VERSION,
@@ -33,12 +37,17 @@ export async function importAll(obj, now = Date.now()) {
   validateBackup(obj);
   const current = await api.storage.local.get(null);
   delete current[STASH_KEY];
+  const keep = {};
+  for (const k of PRIVATE_KEYS) if (k in current) keep[k] = current[k];
+  const incoming = { ...obj.data };
+  for (const k of PRIVATE_KEYS) delete incoming[k];
   await api.storage.local.clear();
   await api.storage.local.set({
-    ...obj.data,
+    ...incoming,
+    ...keep,
     [STASH_KEY]: { at: new Date(now).toISOString(), data: current },
   });
-  return Object.keys(obj.data).length;
+  return Object.keys(incoming).length;
 }
 
 export async function hasStash() {

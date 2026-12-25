@@ -159,6 +159,7 @@ async function wireCollapsible() {
 }
 
 async function init() {
+  $('btn-open-options').addEventListener('click', () => api.runtime.openOptionsPage());
   await bumpOpens();
   await wireCollapsible();
   await renderStatus();

@@ -1,8 +1,14 @@
-// Nền của DHLtab (giai đoạn 0): bấm nút trên toolbar thì mở hoặc đưa lên trang quản lý.
+// Nền của DHLtab: nút toolbar, công cụ search (menu chuột phải, phím tắt, nhận lệnh từ bong bóng), đồng bộ.
 import { api, extensionUrl, focusTab } from './lib/adapter.js';
 import { recordInstall, recordStartup } from './lib/meta.js';
+import { loadSearch, updateSettings } from './lib/search-store.js';
+import { runSearch } from './lib/search-actions.js';
+import { onMenuClicked, rebuildMenus } from './lib/search-menu.js';
+import { runAutoSync, watchForSyncs } from './lib/search-sync-bg.js';
+import { getIcons } from './lib/icon-cache.js';
 
 const MANAGER_PAGE = 'manager.html';
+const log = (what) => (err) => console.error(`DHLtab: ${what}`, err);
 
 export async function openManager() {
   const url = extensionUrl(MANAGER_PAGE);
@@ -15,14 +21,67 @@ export async function openManager() {
   }
 }
 
-api.action.onClicked.addListener(() => {
-  openManager().catch((err) => console.error('DHLtab: không mở được trang quản lý', err));
-});
+async function showAutoPopupBadge() {
+  const { settings } = await loadSearch();
+  await api.action.setBadgeText({ text: settings.autoPopupDisabled ? 'OFF' : '' });
+}
+
+// ---- Các listener phải đăng ký ngay khi nền khởi động (yêu cầu của event page / service worker) ----
+api.action.onClicked.addListener(() => { openManager().catch(log('không mở được trang quản lý')); });
 
 api.runtime.onInstalled.addListener((details) => {
-  recordInstall(details).catch((err) => console.error('DHLtab: lỗi ghi lịch sử cài đặt', err));
+  recordInstall(details).catch(log('lỗi ghi lịch sử cài đặt'));
+  rebuildMenus().catch(log('lỗi dựng menu'));
+  showAutoPopupBadge().catch(log('lỗi huy hiệu'));
 });
 
 api.runtime.onStartup.addListener(() => {
-  recordStartup().catch((err) => console.error('DHLtab: lỗi ghi lượt khởi động', err));
+  recordStartup().catch(log('lỗi ghi lượt khởi động'));
+  rebuildMenus().catch(log('lỗi dựng menu'));
+  showAutoPopupBadge().catch(log('lỗi huy hiệu'));
+  runAutoSync().catch(log('lỗi đồng bộ khi khởi động'));
+});
+
+api.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.search) {
+    rebuildMenus().catch(log('lỗi dựng menu'));
+    showAutoPopupBadge().catch(log('lỗi huy hiệu'));
+  }
+});
+watchForSyncs();
+
+(api.contextMenus ?? api.menus).onClicked.addListener((info, tab) => {
+  onMenuClicked(info, tab).catch(log('lỗi xử lý menu chuột phải'));
+});
+
+api.commands.onCommand.addListener(async (command) => {
+  try {
+    if (command === 'open-popup') {
+      const [tab] = await api.tabs.query({ active: true, currentWindow: true });
+      if (tab && tab.id != null) await api.tabs.sendMessage(tab.id, { type: 'dhl:cmd:open-popup' });
+    } else if (command === 'toggle-auto-popup') {
+      const { settings } = await loadSearch();
+      await updateSettings({ autoPopupDisabled: !settings.autoPopupDisabled });
+    }
+  } catch (err) {
+    log(`lỗi lệnh ${command}`)(err);
+  }
+});
+
+// Yêu cầu từ content script. Dùng sendResponse + return true để chạy được cả trên Firefox lẫn Edge.
+api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg) return false;
+  if (msg.type === 'dhl:search:run') {
+    runSearch({ ...msg, tab: sender.tab })
+      .then((r) => sendResponse(r))
+      .catch((err) => { log('lỗi chạy search')(err); sendResponse({ opened: 0, error: String(err.message ?? err) }); });
+    return true;
+  }
+  if (msg.type === 'dhl:icons:get') {
+    getIcons(Array.isArray(msg.urls) ? msg.urls : [])
+      .then((icons) => sendResponse({ icons }))
+      .catch((err) => { log('lỗi tải icon')(err); sendResponse({ icons: {} }); });
+    return true;
+  }
+  return false;
 });

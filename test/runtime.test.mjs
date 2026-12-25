@@ -1,54 +1,14 @@
 // Kiểm thử logic chạy trong extension bằng một bản giả lập API trình duyệt (không cần mở trình duyệt thật).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-
-function makeFakeApi() {
-  const store = {};
-  const listeners = { clicked: [], installed: [], startup: [] };
-  const calls = { created: [], updated: [], windowsUpdated: [] };
-  let tabs = [];
-  const api = {
-    runtime: {
-      getManifest: () => ({ version: '0.0.1' }),
-      getURL: (p) => `moz-extension://abc/${p}`,
-      onInstalled: { addListener: (f) => listeners.installed.push(f) },
-      onStartup: { addListener: (f) => listeners.startup.push(f) },
-    },
-    action: { onClicked: { addListener: (f) => listeners.clicked.push(f) } },
-    storage: {
-      local: {
-        async get(keys) {
-          if (keys === null) return structuredClone(store);
-          const list = typeof keys === 'string' ? [keys] : keys;
-          return Object.fromEntries(list.filter((k) => k in store).map((k) => [k, structuredClone(store[k])]));
-        },
-        async set(obj) { Object.assign(store, structuredClone(obj)); },
-        async remove(k) { delete store[k]; },
-        async clear() { for (const k of Object.keys(store)) delete store[k]; },
-      },
-    },
-    tabs: {
-      async query() { return tabs; },
-      async create(o) { calls.created.push(o); },
-      async update(id, o) { calls.updated.push([id, o]); },
-    },
-    windows: { async update(id, o) { calls.windowsUpdated.push([id, o]); } },
-  };
-  return { api, store, listeners, calls, setTabs: (t) => { tabs = t; } };
-}
+import { makeFakeApi } from './helpers/fake-api.mjs';
 
 // Module adapter đọc globalThis.browser đúng một lần lúc nạp, nên dùng MỘT bản giả lập duy nhất
 // cho cả file test và chỉ làm sạch dữ liệu giữa các bài (giữ nguyên các listener đã đăng ký).
 const fake = makeFakeApi();
 globalThis.browser = fake.api;
 
-beforeEach(() => {
-  for (const k of Object.keys(fake.store)) delete fake.store[k];
-  fake.calls.created.length = 0;
-  fake.calls.updated.length = 0;
-  fake.calls.windowsUpdated.length = 0;
-  fake.setTabs([]);
-});
+beforeEach(() => fake.reset());
 
 const load = (path) => import(path);
 
@@ -108,14 +68,14 @@ test('nền: bấm nút toolbar mở trang quản lý; nếu đã mở thì ch�
   fake.setTabs([{ id: 1, windowId: 1, url: 'https://example.com/' }]);
   await fake.listeners.clicked[0]();
   await new Promise((r) => setTimeout(r, 10));
-  assert.deepEqual(fake.calls.created, [{ url: 'moz-extension://abc/manager.html' }]);
+  assert.deepEqual(fake.calls.tabsCreate, [{ url: 'moz-extension://abc/manager.html' }]);
 
   fake.setTabs([{ id: 7, windowId: 3, url: 'moz-extension://abc/manager.html' }]);
   await fake.listeners.clicked[0]();
   await new Promise((r) => setTimeout(r, 10));
-  assert.equal(fake.calls.created.length, 1);
-  assert.deepEqual(fake.calls.updated, [[7, { active: true }]]);
-  assert.deepEqual(fake.calls.windowsUpdated, [[3, { focused: true }]]);
+  assert.equal(fake.calls.tabsCreate.length, 1);
+  assert.deepEqual(fake.calls.tabsUpdate, [[7, { active: true }]]);
+  assert.deepEqual(fake.calls.windowsUpdate, [[3, { focused: true }]]);
 });
 
 test('nền: sự kiện cài đặt được ghi vào lịch sử', async () => {

@@ -1,6 +1,6 @@
 {
   "name": "dhltab",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "DHLtab: gom tab, quản lý window, bookmark và tìm kiếm nhanh cho Firefox và Edge",
@@ -16,6 +16,7 @@
     "icons": "python3 scripts/make_icons.py"
   },
   "devDependencies": {
+    "jsdom": "^31.3.0",
     "web-ext": "^10.10.0"
   }
 }

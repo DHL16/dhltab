@@ -1,7 +1,8 @@
-# DHLtab (giai đoạn 0)
+# DHLtab
 
-Khung dự án cho extension DHLtab trên **Firefox** và **Edge**. Giai đoạn này chưa có tính năng gom tab; mục đích là
-**chứng minh đường phát hành chạy tốt**: cài một lần, tắt mở trình duyệt vẫn còn dữ liệu, cập nhật tự động, dùng được trên nhiều máy.
+Extension DHLtab cho **Firefox** và **Edge**. Hiện có: khung phát hành (giai đoạn 0, đã chạy tốt) và **công cụ search thay Swift Selection Search** (giai đoạn S1, mục 9). Chưa có tính năng gom tab.
+
+Giai đoạn 0 có mục đích **chứng minh đường phát hành chạy tốt**: cài một lần, tắt mở trình duyệt vẫn còn dữ liệu, cập nhật tự động, dùng được trên nhiều máy.
 
 Bấm nút DHLtab trên toolbar sẽ mở trang kiểm tra: phiên bản đang chạy, lịch sử cập nhật, ô ghi chú thử để xem dữ liệu còn sau khi
 khởi động lại, và sao lưu/khôi phục bằng file JSON (có hoàn tác).
@@ -113,3 +114,47 @@ test/                kiểm thử (npm test)
 docs/                GitHub Pages: updates.json, file .xpi, chính sách quyền riêng tư
 .github/workflows/   phát hành tự động khi đẩy tag vX.Y.Z
 ```
+
+
+## 9. Giai đoạn S1: công cụ search (thay Swift Selection Search)
+
+**Có gì:** bong bóng icon hiện khi bôi đen chữ; bảng công cụ (thêm, sửa, kéo đổi thứ tự, nhóm công cụ, dòng phân cách, Copy to clipboard, Open as link);
+menu chuột phải “Search for...” xếp trong mục **DHLtab ▸**; phím tắt từng công cụ; danh sách chặn website; nhập/xuất file; **nhập file xuất của SSS**
+(có xem trước và hoàn tác); đồng bộ qua Gist riêng tư. Mở cài đặt: nút “Mở cài đặt công cụ search” trên trang DHLtab, hoặc `about:addons` → DHLtab → Preferences.
+
+### Cập nhật từ bản đang có
+1. Giải nén **dhltab-s1-update.zip** vào đúng thư mục dự án `dhltab`, chọn **ghi đè** các file trùng. Gói này **không** chứa `config/release.json`, `docs/` và `.github/`, nên cấu hình GitHub của bạn được giữ nguyên.
+2. Mở PowerShell trong thư mục dự án và chạy: `npm.cmd install` (cài thêm công cụ kiểm thử), rồi tùy chọn `npm.cmd test` (khoảng 96 bài test phải đạt).
+3. Thử trước trên máy: `npm.cmd run build`, rồi nạp `dist\firefox\manifest.json` bằng “Load Temporary Add-on” (hoặc `dist\edge` bằng “Load unpacked” trên Edge).
+   Nếu bạn đang cài bản đã ký của DHLtab thì tạm tắt nó đi để khỏi trùng.
+4. Phát hành: `git add -A`, `git commit -m "S1: cong cu search"`, `git push`, `git tag v0.1.0`, `git push origin v0.1.0`.
+
+**Quan trọng:** bản này **thêm quyền mới** (truy cập mọi trang web, menu chuột phải, ghi clipboard). Khi Firefox tự cập nhật, nó sẽ hiện thông báo xin quyền
+ở biểu tượng menu (ba gạch) góc trên bên phải; bạn phải **cho phép** thì bản mới mới chạy. Edge cũng hỏi tương tự khi cập nhật.
+Nếu thông báo này không hiện, vào `about:addons` → DHLtab → tab Permissions và bật quyền truy cập mọi trang web.
+
+### Chuyển từ SSS sang DHLtab
+1. Trong SSS: trang Options → mục “Storage & backup” → **Export options to file**. Giữ file đó.
+2. Trong DHLtab: mở cài đặt công cụ search → “Lưu trữ và sao lưu” → **Nhập từ file…** → chọn file vừa xuất.
+3. Xem bảng xem trước (số công cụ, nhóm, cài đặt chuyển được, cảnh báo) rồi bấm **Nhập**. Có thể bấm “Hoàn tác” ở đầu trang.
+4. Kiểm tra bong bóng trên vài trang web.
+5. **Tắt (hoặc gỡ) SSS** trong `about:addons` để khỏi hiện hai bong bóng cùng lúc.
+6. Phím tắt “mở popup” và “bật/tắt popup” nằm ở trình duyệt, không đi theo file xuất. Đặt lại ở `about:addons` → bánh răng → “Manage Extension Shortcuts”.
+
+### Danh sách kiểm tra bằng tay (những thứ máy chủ kiểm thử không thử được)
+- [ ] Bôi đen chữ trên 5 trang khác nhau (báo, GitHub, Google, YouTube, một trang có iframe): bong bóng hiện đúng chỗ, icon hiện đủ
+- [ ] Bấm chuột trái, giữa, phải vào một công cụ: mở đúng kiểu tab đã đặt
+- [ ] Phím tắt công cụ (ví dụ G) khi đang bôi đen mà chưa hiện bong bóng, và khi đang gõ trong ô nhập (không được cướp phím)
+- [ ] Menu chuột phải lên chữ đang chọn: thấy **DHLtab ▸ Search for “…” ▸** danh sách công cụ
+- [ ] Công cụ kiểu nhóm (mở nhiều tab) mở đủ tab, tab đầu được chuyển tới
+- [ ] Phím tắt “mở popup” hoạt động ngay cả trên trang nằm trong danh sách chặn
+- [ ] Sửa công cụ ở máy 1, bấm “Đồng bộ ngay”; trên máy 2 bấm “Đồng bộ ngay”: dữ liệu về đủ
+- [ ] Sau khi đồng bộ hoặc nhập nhầm, nút “Hoàn tác” ở đầu trang đưa về trạng thái trước
+
+### Khác biệt trên Edge
+- Menu chuột phải khi bôi đen chữ chỉ có một hành vi (như bấm trái); Edge không phân biệt chuột giữa/phải trong menu.
+- Phím tắt toàn trình duyệt đổi ở `edge://extensions/shortcuts`.
+- Mục “nhập công cụ có sẵn của trình duyệt” chưa có ở bản này (cả Firefox lẫn Edge).
+
+### Chưa có ở S1 (sẽ làm ở S2)
+Nút 🔎 nổi, popout hai phần có kết quả tìm trong DHLtab, bốn chế độ khi bôi đen, ghim bong bóng ở vị trí cố định, bảng ShortcutKey, nhập công cụ có sẵn của Firefox.
